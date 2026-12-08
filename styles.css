@@ -1117,6 +1117,10 @@ textarea {
   .about-card-title {
     min-height: auto;
   }
+
+  .contact-meta-grid {
+    grid-template-columns: 1fr;
+  }
 }
 
 @media (max-width: 860px) {
