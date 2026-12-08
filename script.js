@@ -1,24 +1,23 @@
-const WHATSAPP_NUMBER_RAW = "5519992362891";
-const WHATSAPP_NUMBER_DISPLAY = "+55 19 99236-2891";
+const WHATSAPP_NUMBER_RAW = "5519996634393";
 
 const PRODUCTS_DATA = {
   aquecimento: {
     title: "Aquecimento e Revestimento",
     image: "assets/diagrama-linha.png",
     description:
-      "Soluções de aquecimento por indução para processos de revestimento de aço, incluindo galvanização, galvannealing, estanhamento e secagem de revestimentos. Tecnologia voltada ao controle térmico, à eficiência e à produtividade das linhas industriais."
+      "Soluções de aquecimento por indução para processos de recozimento e revestimento de aço, incluindo galvanização, galvannealing, estanhamento e secagem de revestimentos. Potes de Revestimento e Fornos Fusores. Tecnologia voltada à eficiência e à produtividade das linhas industriais."
   },
   laminacao: {
     title: "Laminação IMZ",
     image: "assets/prod-laminacao.png",
     description:
-      "Sistemas de aquecimento e reaquecimento por indução multizona para barras e tarugos antes da laminação ou do forjamento. Permitem maior uniformidade de temperatura, controle do processo e potencial de redução do consumo de combustível e da formação de carepa."
+      "Sistemas de aquecimento e reaquecimento por indução multizona para barras e placas antes da laminação. Permitem maior uniformidade de temperatura, controle do processo, melhor qualidade do produto final, e redução de formação de carepa."
   },
   fusao: {
     title: "Fusão de Cátodo de Zinco",
     image: "assets/prod-fusao-zinco.png",
     description:
-      "Soluções de fusão por indução para transformar catodos de zinco em metal líquido, além de permitir a manutenção da temperatura e o preparo de ligas. Aplicadas a processos de galvanização e revestimento, oferecem controle e eficiência na operação."
+      "Soluções de Fusão por Indução para cátodos de zinco para atender as diversas necessidades de produção. Aplicadas a processos de produção de lingotes de Zinco com excelente controle e eficiência na operação."
   },
   tempera: {
     title: "Têmpera de Cilindro",
@@ -30,13 +29,13 @@ const PRODUCTS_DATA = {
 
 document.addEventListener("DOMContentLoaded", () => {
   initProductCards();
-  initPillSelectors();
+  initFaq();
   initWhatsAppAndForm();
   initSocialLinksChoice();
 });
 
 /* =========================================================
-   1. INTERACTIVE PRODUCT DESCRIPTIONS
+   1. PRODUCT CARDS (hover shows description, click opens panel)
 ========================================================= */
 let currentProductId = null;
 
@@ -50,22 +49,27 @@ function initProductCards() {
   const detailQuoteBtn = document.getElementById("detailQuoteBtn");
   const detailFormScrollBtn = document.getElementById("detailFormScrollBtn");
 
-  function selectProduct(productId, shouldScroll = false) {
-    const data = PRODUCTS_DATA[productId];
-    if (!data) return;
+  // Fill the hover overlay of each card with its description
+  cards.forEach((card) => {
+    const data = PRODUCTS_DATA[card.dataset.productId];
+    const overlay = card.querySelector(".product-card-overlay");
+    if (data && overlay) overlay.textContent = data.description;
+  });
 
-    const isSameAndOpen = currentProductId === productId && !drawer.hasAttribute("hidden");
-    currentProductId = productId;
-
+  function setActive(productId) {
     cards.forEach((card) => {
       const isMatch = card.dataset.productId === productId;
       card.classList.toggle("active", isMatch);
       card.setAttribute("aria-selected", isMatch ? "true" : "false");
-      const labelEl = card.querySelector(".trigger-label");
-      if (labelEl) {
-        labelEl.textContent = isMatch ? "Descritivo aberto" : "Ver descritivo";
-      }
     });
+  }
+
+  function openDrawer(productId) {
+    const data = PRODUCTS_DATA[productId];
+    if (!data) return;
+    const wasOpen = !drawer.hasAttribute("hidden");
+    currentProductId = productId;
+    setActive(productId);
 
     detailImg.src = data.image;
     detailImg.alt = data.title;
@@ -73,23 +77,21 @@ function initProductCards() {
     detailDesc.textContent = data.description;
     drawer.removeAttribute("hidden");
 
-    if (shouldScroll && !isSameAndOpen) {
-      drawer.scrollIntoView({ behavior: "smooth", block: "nearest" });
-    }
+    if (!wasOpen) drawer.scrollIntoView({ behavior: "smooth", block: "nearest" });
+  }
+
+  function closeDrawer() {
+    drawer.setAttribute("hidden", "");
+    setActive(null);
   }
 
   cards.forEach((card) => {
     card.addEventListener("click", () => {
       const id = card.dataset.productId;
       if (currentProductId === id && !drawer.hasAttribute("hidden")) {
-        // Toggle close if clicking the already open card
-        drawer.setAttribute("hidden", "");
-        card.classList.remove("active");
-        card.setAttribute("aria-selected", "false");
-        const labelEl = card.querySelector(".trigger-label");
-        if (labelEl) labelEl.textContent = "Ver descritivo";
+        closeDrawer();
       } else {
-        selectProduct(id, true);
+        openDrawer(id);
       }
     });
 
@@ -100,16 +102,6 @@ function initProductCards() {
       }
     });
   });
-
-  function closeDrawer() {
-    drawer.setAttribute("hidden", "");
-    cards.forEach((c) => {
-      c.classList.remove("active");
-      c.setAttribute("aria-selected", "false");
-      const labelEl = c.querySelector(".trigger-label");
-      if (labelEl) labelEl.textContent = "Ver descritivo";
-    });
-  }
 
   if (closeBtn) {
     closeBtn.addEventListener("click", () => {
@@ -130,9 +122,9 @@ function initProductCards() {
     detailQuoteBtn.addEventListener("click", () => {
       const data = PRODUCTS_DATA[currentProductId];
       const msg = [
-        `Olá! Vim pelo site da *Inductotherm Group Brasil*`,
+        `Olá! Vim pelo site da *Inductotherm Group Brasil*.`,
         `Gostaria de solicitar um orçamento / falar com um especialista sobre a solução:`,
-        `*${data ? data.title : "Linha de Revestimento"}*`
+        `*${data ? data.title : "Long Products"}*`
       ].join("\n");
       openWhatsAppDirect(msg);
     });
@@ -140,43 +132,31 @@ function initProductCards() {
 
   if (detailFormScrollBtn) {
     detailFormScrollBtn.addEventListener("click", () => {
-      const challengeInput = document.getElementById("mainChallenge");
+      const interestInput = document.getElementById("productInterest");
       const data = PRODUCTS_DATA[currentProductId];
-      if (challengeInput && data && !challengeInput.value.trim()) {
-        challengeInput.value = `Interesse na solução: ${data.title}. `;
+      if (interestInput && data && !interestInput.value.trim()) {
+        interestInput.value = data.title;
       }
     });
   }
 }
 
 /* =========================================================
-   2. FORM PILL SELECTORS
+   2. FAQ (hover shows the answer, click keeps it open)
 ========================================================= */
-function initPillSelectors() {
-  const stacks = document.querySelectorAll(".pill-options-stack");
-  stacks.forEach((stack) => {
-    const targetInputId = stack.dataset.targetInput;
-    const hiddenInput = document.getElementById(targetInputId);
-    const buttons = stack.querySelectorAll(".pill-option");
-
-    buttons.forEach((btn) => {
-      btn.addEventListener("click", () => {
-        buttons.forEach((b) => {
-          b.classList.remove("selected");
-          b.setAttribute("aria-checked", "false");
-        });
-        btn.classList.add("selected");
-        btn.setAttribute("aria-checked", "true");
-        if (hiddenInput) {
-          hiddenInput.value = btn.dataset.value;
-        }
-      });
+function initFaq() {
+  document.querySelectorAll(".faq-item").forEach((item) => {
+    const btn = item.querySelector(".faq-question");
+    if (!btn) return;
+    btn.addEventListener("click", () => {
+      const open = item.classList.toggle("open");
+      btn.setAttribute("aria-expanded", open ? "true" : "false");
     });
   });
 }
 
 /* =========================================================
-   3. DIRECT WHATSAPP & FORM SUBMISSION (+55 19 99236-2891)
+   3. WHATSAPP & FORM SUBMISSION
 ========================================================= */
 function buildWhatsAppUrl(message) {
   return `https://wa.me/${WHATSAPP_NUMBER_RAW}?text=${encodeURIComponent(message)}`;
@@ -203,70 +183,66 @@ function initWhatsAppAndForm() {
     });
   });
 
-  if (form) {
-    const requiredFields = [
-      { id: "companyName", empty: "Informe o nome da empresa." },
-      { id: "personRole", empty: "Informe seu nome e cargo." },
-      { id: "workEmail", empty: "Informe seu e-mail profissional.", invalid: "Digite um e-mail válido (ex.: nome@empresa.com.br)." }
-    ];
+  if (!form) return;
 
-    function validateField(field) {
-      const input = document.getElementById(field.id);
-      const errorEl = document.getElementById(`${field.id}Error`);
-      const value = input.value.trim();
-      let message = "";
-      if (!value) {
-        message = field.empty;
-      } else if (input.type === "email" && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(value)) {
-        message = field.invalid;
-      }
-      input.setAttribute("aria-invalid", message ? "true" : "false");
-      input.classList.toggle("is-invalid", Boolean(message));
-      if (errorEl) errorEl.textContent = message;
-      return !message;
+  const requiredFields = [
+    { id: "companyName", empty: "Informe o nome da empresa." },
+    { id: "personRole", empty: "Informe seu nome e cargo." },
+    {
+      id: "workEmail",
+      empty: "Informe seu e-mail profissional.",
+      invalid: "Digite um e-mail válido (ex.: nome@empresa.com.br)."
+    }
+  ];
+
+  function validateField(field) {
+    const input = document.getElementById(field.id);
+    const errorEl = document.getElementById(`${field.id}Error`);
+    const value = input.value.trim();
+    let message = "";
+    if (!value) {
+      message = field.empty;
+    } else if (input.type === "email" && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(value)) {
+      message = field.invalid;
+    }
+    input.setAttribute("aria-invalid", message ? "true" : "false");
+    input.classList.toggle("is-invalid", Boolean(message));
+    if (errorEl) errorEl.textContent = message;
+    return !message;
+  }
+
+  requiredFields.forEach((field) => {
+    const input = document.getElementById(field.id);
+    // Re-validate while typing only after the field was flagged
+    input.addEventListener("input", () => {
+      if (input.classList.contains("is-invalid")) validateField(field);
+    });
+    input.addEventListener("blur", () => {
+      if (input.value.trim()) validateField(field);
+    });
+  });
+
+  form.addEventListener("submit", (e) => {
+    e.preventDefault();
+
+    const invalid = requiredFields.filter((field) => !validateField(field));
+    if (invalid.length) {
+      document.getElementById(invalid[0].id).focus();
+      showToast("Preencha os campos obrigatórios para enviar.");
+      return;
     }
 
-    requiredFields.forEach((field) => {
-      const input = document.getElementById(field.id);
-      // Re-validate while typing only after the field was flagged
-      input.addEventListener("input", () => {
-        if (input.classList.contains("is-invalid")) validateField(field);
-      });
-      input.addEventListener("blur", () => {
-        if (input.value.trim()) validateField(field);
-      });
-    });
+    const value = (id) => document.getElementById(id).value.trim();
+    const message = [
+      `Olá! Gostaria de solicitar um orçamento com um especialista da *Inductotherm Group Brasil*.`,
+      `• *Empresa:* ${value("companyName")}`,
+      `• *Nome e Cargo:* ${value("personRole")}`,
+      `• *E-mail:* ${value("workEmail")}`,
+      `• *Produto de interesse:* ${value("productInterest") || "Não informado"}`
+    ].join("\n");
 
-    form.addEventListener("submit", (e) => {
-      e.preventDefault();
-
-      const invalid = requiredFields.filter((field) => !validateField(field));
-      if (invalid.length) {
-        document.getElementById(invalid[0].id).focus();
-        showToast("Preencha os campos obrigatórios para enviar.");
-        return;
-      }
-
-      const companyName = document.getElementById("companyName").value.trim();
-      const personRole = document.getElementById("personRole").value.trim();
-      const workEmail = document.getElementById("workEmail").value.trim();
-      const companySize = document.getElementById("companySize").value || "Entre 11 e 50";
-      const mainChallenge = document.getElementById("mainChallenge").value.trim() || "Otimização e eficiência de linha";
-      const startTimeline = document.getElementById("startTimeline").value || "Imediatamente";
-
-      const message = [
-        `Olá! Gostaria de solicitar um orçamento com um especialista da *Inductotherm Group Brasil*.`,
-        `• *Empresa:* ${companyName}`,
-        `• *Nome e Cargo:* ${personRole}`,
-        `• *E-mail:* ${workEmail}`,
-        `• *Nº de Funcionários:* ${companySize}`,
-        `• *Principal Desafio:* ${mainChallenge}`,
-        `• *Prazo para Início:* ${startTimeline}`
-      ].join("\n");
-
-      openWhatsAppDirect(message);
-    });
-  }
+    openWhatsAppDirect(message);
+  });
 }
 
 /* =========================================================
@@ -297,14 +273,13 @@ function initSocialLinksChoice() {
     btn.addEventListener("click", () => {
       const network = btn.dataset.socialNetwork;
       const name = btn.dataset.socialName;
-      const url = btn.dataset.socialUrl;
 
       activeSocialName = name;
       badgeEl.textContent = network;
       titleEl.textContent = `Você quer copiar o nome ou abrir o link do ${network}?`;
       profileNameEl.textContent = name;
       copyBtnText.textContent = `Copiar "${name}"`;
-      openLinkBtn.href = url;
+      openLinkBtn.href = btn.dataset.socialUrl;
 
       lastTrigger = btn;
       modal.removeAttribute("hidden");
