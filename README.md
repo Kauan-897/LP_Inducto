@@ -10,6 +10,6 @@ Landing page estática (HTML, CSS e JavaScript puro) para captação de orçamen
 
 Para ver localmente, abra o `index.html` no navegador ou rode `python -m http.server` nesta pasta.
 
-## Fotos de destaque
+## Fotos
 
-`assets/destaque-beneficios.png` (seção de benefícios) e `assets/destaque-contato.png` (ao lado do formulário) são provisórias. Para usar as fotos finais, basta substituir esses dois arquivos mantendo o mesmo nome.
+As fotos originais ficam na pasta `Imagens/` (fora do repositório). As versões usadas no site estão em `assets/` em WebP: `hero-fabrica.webp`, `destaque-beneficios.webp` e `destaque-contato.webp`.

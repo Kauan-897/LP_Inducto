@@ -1178,7 +1178,8 @@ textarea {
   }
 
   .container {
-    padding: 0 18px;
+    padding-left: 18px;
+    padding-right: 18px;
   }
 
   .header-inner {
