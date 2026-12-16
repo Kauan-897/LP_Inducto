@@ -11,7 +11,7 @@ const PRODUCTS_DATA = {
     title: "Laminação IMZ",
     image: "assets/prod-laminacao.png",
     description:
-      "Sistemas de aquecimento e reaquecimento por indução multizona para barras e placas antes da laminação. Permitem maior uniformidade de temperatura, controle do processo, melhor qualidade do produto final, e redução de formação de carepa."
+      "Sistemas de aquecimento e reaquecimento por Indução “multizone” para barras e placas para processos de Laminação e Lingotamento Contínuo. Permitem maior uniformidade de temperatura, controle do processo, melhor qualidade do produto final, e redução de formação de carepa."
   },
   fusao: {
     title: "Fusão de Cátodo de Zinco",
